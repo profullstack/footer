@@ -181,7 +181,7 @@ const TAG_ATTRS = {
   img: new Set(['src', 'alt', 'width', 'height', 'loading', 'decoding']),
 };
 const URL_ATTRS = new Set(['href', 'src']);
-const URL_SCHEMES = new Set(['http', 'https', 'mailto', 'tel']);
+const URL_SCHEMES = new Set(['http', 'https', 'mailto', 'tel', 'sms']);
 /** @type {Record<string, RegExp>} */
 const ATTR_VALUES = {
   target: /^(_blank|_self|_parent|_top)$/i,
@@ -398,7 +398,7 @@ export function sanitizeHtml(html, opts = {}) {
       let v = stripTokens(decodeEntities(raw));
       if (URL_ATTRS.has(k)) {
         const u = safeUrl(v);
-        if (u === null || (k === 'src' && /^tel:/i.test(u))) continue;
+        if (u === null || (k === 'src' && /^(tel|sms):/i.test(u))) continue;
         v = u;
       }
       if (ATTR_VALUES[k] && !ATTR_VALUES[k].test(v)) continue;

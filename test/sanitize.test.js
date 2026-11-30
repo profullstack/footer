@@ -63,6 +63,9 @@ test('javascript: urls in every disguise are dropped', () => {
 test('safe urls survive and are re-escaped', () => {
   assert.equal(sanitizeHtml('<a href="https://a.test/?a=1&amp;b=2">x</a>'), '<a href="https://a.test/?a=1&amp;b=2">x</a>');
   assert.equal(sanitizeHtml('<a href="mailto:hi@a.test">x</a>'), '<a href="mailto:hi@a.test">x</a>');
+  assert.equal(sanitizeHtml('<a href="tel:+18885264640">x</a>'), '<a href="tel:+18885264640">x</a>');
+  assert.equal(sanitizeHtml('<a href="sms:+19166599471?body=hi">x</a>'), '<a href="sms:+19166599471?body=hi">x</a>');
+  assert.equal(sanitizeHtml('<img src="sms:+19166599471">'), '<img>');
   assert.equal(sanitizeHtml('<a href="/p">x</a><a href="#top">y</a><a href="?q=1">z</a>'), '<a href="/p">x</a><a href="#top">y</a><a href="?q=1">z</a>');
   assert.equal(safeUrl('/a:b'), '/a:b');
   assert.equal(safeUrl('  https://a.test/ '), 'https://a.test/');
