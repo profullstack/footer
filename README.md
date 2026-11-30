@@ -217,7 +217,7 @@ rebuilds it: only `footer div nav section aside header p span small strong em b 
 br hr h2-h6` survive; attributes are limited to `class title role lang dir aria-* data-pfs-*`
 plus `href rel target hreflang` on `a` and `src alt width height loading decoding` on `img`;
 every value is entity-decoded, checked and re-escaped, so what was checked is what the browser
-sees; `href` accepts `http:`, `https:`, `mailto:`, `tel:` or relative URLs; `src` accepts
+sees; `href` accepts `http:`, `https:`, `mailto:`, `tel:`, `sms:` or relative URLs; `src` accepts
 `http:`, `https:`, `mailto:` or relative URLs, after decoding and removing control characters.
 Comments, unknown tags (text kept, escaped), and `script`/`style`/`iframe`/
 `svg`/`math`/`noscript`/`template`/... with their contents are dropped. The only `<style>` and

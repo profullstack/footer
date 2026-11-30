@@ -115,5 +115,5 @@ export declare function escapeHtml(value: unknown): string;
 export declare function sanitizeTemplate(html: string): string;
 export declare function sanitizeHtml(html: string, opts?: { styleToken?: string; textTokens?: string[] }): string;
 export declare function sanitizeCss(css: string): string;
-/** http(s), mailto or relative URL, normalized; null when anything else. */
+/** http(s), mailto, tel, sms or relative URL, normalized; null when anything else. */
 export declare function safeUrl(url: string): string | null;
