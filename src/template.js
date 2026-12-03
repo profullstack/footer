@@ -9,7 +9,7 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 export default {
-  version: '0.7.3',
+  version: '0.7.4',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -77,6 +77,10 @@ export default {
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://built.indie.pit.world/for?site={{site}}"><img src="https://built.indie.pit.world/favicon.svg" alt="Find this site on built.indie" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://pwamart.com/for?site={{site}}"><img src="https://pwamart.com/icon.svg" alt="Find this site on PwaMart" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://saasrow.pwa.pit.world/for?site={{site}}"><img src="https://saasrow.pwa.pit.world/icon-192.png" alt="Find this site on SaaSRow" width="32" height="32" loading="lazy"></a>',
+    // The holi.days Advent calendar badge (2026-12-03), tagged with the site it is shown on. holi.days cuts
+    // ?ref= down to the host (https://a.test/ counts as a.test), so {{site}} credits each site's own domain
+    // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
+    '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy"></a>',
     '{{{badges}}}</div>',
     // Profullstack's own directory listings (2026-11-28). The free listings stay live only while their badge
     // links back from profullstack.com, and every fleet site carrying them is part of the Profullstack network.

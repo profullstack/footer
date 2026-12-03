@@ -86,6 +86,15 @@ test('every site shows the SaaSRow icon, linked by its own domain (the backlink 
   assert.ok(html.includes('src="https://saasrow.pwa.pit.world/icon-192.png" alt="Find this site on SaaSRow" width="32" height="32"'));
 });
 
+test('every site shows the holi.days Advent badge, with its own site as the ref', () => {
+  const html = renderFooter(template, { site: 'https://www.a.test/blog' });
+  assert.ok(html.includes('href="https://holi.days.pit.world/c/advent/2026?ref=https://www.a.test/"'));
+  assert.ok(html.includes('<img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy">'));
+  // Inside the badge row, once.
+  assert.match(html, /<div class="pfs-footer__badges">(?:(?!<\/div>)[\s\S])*pfs-footer__badge--holidays/);
+  assert.equal(html.split('pfs-footer__badge--holidays').length, 2);
+});
+
 test('every site shows the built.indie and PwaMart icons, linked to its own listing', () => {
   const html = renderFooter(template, { site: 'https://www.a.test/blog' });
   assert.ok(html.includes('<div class="pfs-footer__badges">'));
