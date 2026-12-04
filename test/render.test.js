@@ -255,7 +255,7 @@ test('every site carries the Profullstack directory badges with generic markup',
   for (const href of ['https://twelve.tools"', 'https://www.aidirectori.es/ai-tools/profullstack"', 'https://aiagentsdirectory.com/agent/profullstack"', 'https://nextbigproduct.com/product/profullstack"', 'https://sumodir.com"', 'https://viesearch.com/?q=profullstack"']) {
     assert.ok(row.includes(`href="${href}`), href);
   }
-  assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://sumodir.com" target="_blank" rel="dofollow noopener"><img src="https://sumodir.com/badge.png" alt="Featured on SumoDir" width="200" height="54" loading="lazy"></a>'));
+  assert.ok(row.includes('<a href="https://sumodir.com" target="_blank" rel="dofollow"><img src="https://sumodir.com/badge.png" alt="Featured on SumoDir" width="200" height="54"></a>'));
   assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find Profullstack on Viesearch" width="32" height="32" loading="lazy"></a>'));
   assert.doesNotMatch(row, /sumodir\.com[^\"]*\{\{site\}\}|viesearch\.com[^\"]*\{\{site\}\}/);
 });
