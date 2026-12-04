@@ -9,7 +9,7 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 export default {
-  version: '0.7.7',
+  version: '0.7.8',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -91,6 +91,8 @@ export default {
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="lazy"></a>',
     // Viesearch has email-verified Profullstack in its free review queue; use its square icon and generic search link.
     '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find Profullstack on Viesearch" width="32" height="32" loading="lazy"></a>',
+    // c0mpute also has an email-verified free listing; use the same square icon with a generic search link.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find c0mpute on Viesearch" width="32" height="32" loading="lazy"></a>',
     '</div>',
     '<p class="pfs-footer__copy pfs-footer__contact"><a href="tel:+18885264640">Call +1-888-526-4640</a> &middot; <a href="sms:+19166599471">Text +1-916-659-9471</a></p>',
     '<p class="pfs-footer__copy">&copy; {{years}} <a class="pfs-footer__brand" href="https://profullstack.com/" title="Profullstack, Inc."><img src="https://profullstack.com/assets/logo.svg" alt="" width="20" height="11" loading="lazy"></a> <a href="{{owner_url}}">{{owner_name}}</a>{{#tagline}} <span class="pfs-footer__tagline">&middot; {{tagline}}</span>{{/tagline}}</p>',

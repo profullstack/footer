@@ -252,9 +252,10 @@ test('publisher badge destinations reject unsafe URLs', () => {
 test('every site carries the Profullstack directory badges with generic markup', () => {
   const html = renderFooter(template, { site: 'https://profullstack.com/' });
   const row = html.slice(html.indexOf('pfs-footer__directories'));
-  for (const href of ['https://twelve.tools"', 'https://www.aidirectori.es/ai-tools/profullstack"', 'https://aiagentsdirectory.com/agent/profullstack"', 'https://nextbigproduct.com/product/profullstack"', 'https://viesearch.com/?q=profullstack"']) {
+  for (const href of ['https://twelve.tools"', 'https://www.aidirectori.es/ai-tools/profullstack"', 'https://aiagentsdirectory.com/agent/profullstack"', 'https://nextbigproduct.com/product/profullstack"', 'https://viesearch.com/?q=profullstack"', 'https://viesearch.com/?q=c0mpute"']) {
     assert.ok(row.includes(`href="${href}`), href);
   }
   assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find Profullstack on Viesearch" width="32" height="32" loading="lazy"></a>'));
+  assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find c0mpute on Viesearch" width="32" height="32" loading="lazy"></a>'));
   assert.doesNotMatch(row, /sumodir\.com|viesearch\.com[^\"]*\{\{site\}\}/);
 });
