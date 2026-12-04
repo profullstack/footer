@@ -9,7 +9,7 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 export default {
-  version: '0.7.4',
+  version: '0.7.5',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -82,13 +82,17 @@ export default {
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
     '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy"></a>',
     '{{{badges}}}</div>',
-    // Profullstack's own directory listings (2026-11-28). The free listings stay live only while their badge
-    // links back from profullstack.com, and every fleet site carrying them is part of the Profullstack network.
+    // Profullstack's own directory listings. Their generic badges are shared with every fleet site; listings
+    // that require a backlink stay live while the badge remains in this server-rendered row.
     '<div class="pfs-footer__badges pfs-footer__directories">',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://twelve.tools" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/light-mode.png" alt="AI Directories Badge" width="200" height="46" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://aiagentsdirectory.com/agent/profullstack" rel="noopener" title="Discover Profullstack on AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Profullstack - Featured on AI Agents Directory" width="200" height="50" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="lazy"></a>',
+    // SumoDir's free listing requires its generic badge before verification; the link has no listing or site ID.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://sumodir.com" target="_blank" rel="dofollow noopener"><img src="https://sumodir.com/badge.png" alt="Featured on SumoDir" width="200" height="54" loading="lazy"></a>',
+    // Viesearch accepted Profullstack into its free review queue; use its square icon and a generic search link.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find Profullstack on Viesearch" width="32" height="32" loading="lazy"></a>',
     '</div>',
     '<p class="pfs-footer__copy pfs-footer__contact"><a href="tel:+18885264640">Call +1-888-526-4640</a> &middot; <a href="sms:+19166599471">Text +1-916-659-9471</a></p>',
     '<p class="pfs-footer__copy">&copy; {{years}} <a class="pfs-footer__brand" href="https://profullstack.com/" title="Profullstack, Inc."><img src="https://profullstack.com/assets/logo.svg" alt="" width="20" height="11" loading="lazy"></a> <a href="{{owner_url}}">{{owner_name}}</a>{{#tagline}} <span class="pfs-footer__tagline">&middot; {{tagline}}</span>{{/tagline}}</p>',
