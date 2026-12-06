@@ -259,3 +259,13 @@ test('every site carries the Profullstack directory badges with generic markup',
   assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find c0mpute on Viesearch" width="32" height="32" loading="lazy"></a>'));
   assert.doesNotMatch(row, /sumodir\.com|viesearch\.com[^\"]*\{\{site\}\}/);
 });
+
+test('directory row carries the badge-verified sister directory badges (UID 1049)', () => {
+  const html = renderFooter(template, { site: 'https://c0mpute.com/' });
+  const row = html.slice(html.indexOf('pfs-footer__directories'));
+  for (const [d, slug] of [['thedevtoolsdir.com', 'c0mpute'], ['thedevtoolsindex.com', 'c0mpute'], ['thedevtoolslist.com', 'c0mpute'], ['thesaasdir.com', 'c0mpute'], ['saaslineup.com', 'c0mpute'], ['theaitoolsdir.com', 'profullstack'], ['indielineup.com', 'profullstack']]) {
+    assert.ok(row.includes(`href="https://${d}/product/${slug}?ref=badge"`), d);
+    assert.ok(row.includes(`src="https://${d}/badge/${slug}.svg"`), d);
+  }
+  assert.doesNotMatch(row, /rel="[^"]*nofollow/);
+});

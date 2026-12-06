@@ -9,7 +9,7 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 export default {
-  version: '0.7.8',
+  version: '0.7.9',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -93,6 +93,16 @@ export default {
     '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find Profullstack on Viesearch" width="32" height="32" loading="lazy"></a>',
     // c0mpute also has an email-verified free listing; use the same square icon with a generic search link.
     '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find c0mpute on Viesearch" width="32" height="32" loading="lazy"></a>',
+    // Badge-verified free listings (2026-12-06, mail UID 1049): these sister directories publish a free listing
+    // once their dofollow badge is found on the listed homepage (matched by directory domain) and drop it after
+    // 21 days without it. Keep these in the server-rendered row or the listings come down.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsdir.com/badge/c0mpute.svg" alt="Featured on TheDevToolsDir" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsindex.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsindex.com/badge/c0mpute.svg" alt="Featured on TheDevToolsIndex" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolslist.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolslist.com/badge/c0mpute.svg" alt="Featured on TheDevToolsList" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thesaasdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thesaasdir.com/badge/c0mpute.svg" alt="Featured on TheSaaSDir" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://saaslineup.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://saaslineup.com/badge/c0mpute.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://theaitoolsdir.com/product/profullstack?ref=badge" rel="noopener"><img src="https://theaitoolsdir.com/badge/profullstack.svg" alt="Featured on TheAIToolsDir" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://indielineup.com/product/profullstack?ref=badge" rel="noopener"><img src="https://indielineup.com/badge/profullstack.svg" alt="Featured on IndieLineup" width="160" height="44" loading="lazy"></a>',
     '</div>',
     '<p class="pfs-footer__copy pfs-footer__contact"><a href="tel:+18885264640">Call +1-888-526-4640</a> &middot; <a href="sms:+19166599471">Text +1-916-659-9471</a></p>',
     '<p class="pfs-footer__copy">&copy; {{years}} <a class="pfs-footer__brand" href="https://profullstack.com/" title="Profullstack, Inc."><img src="https://profullstack.com/assets/logo.svg" alt="" width="20" height="11" loading="lazy"></a> <a href="{{owner_url}}">{{owner_name}}</a>{{#tagline}} <span class="pfs-footer__tagline">&middot; {{tagline}}</span>{{/tagline}}</p>',
