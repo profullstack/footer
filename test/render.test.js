@@ -148,10 +148,11 @@ test('nonce lands on the style tag, escaped', () => {
   assert.ok(renderFooter(template, { site: 'a.test' }).includes('<style>'));
 });
 
-test('the shared footer hides legacy Pit footer fragments on the same page', () => {
+test('the shared footer hides stray local footers but never the pit.world / network line', () => {
   const html = renderFooter(template, { site: 'a.test' });
-  assert.ok(html.includes('html:has([data-pfs-footer]) [data-pit-footer]'));
-  assert.ok(html.includes('html:has([data-profullstack-footer]) [data-pit-footer]'));
+  assert.ok(html.includes('html:has([data-pfs-footer]) footer:not([data-pfs-footer])'));
+  // The pit.world snippet (nav[data-pit-footer], clearnet adds data-net-footer) must stay visible next to this footer.
+  assert.ok(!/\[data-(?:pit|net)-footer\]/.test(template.css), 'do not hide the pit.world snippet line');
 });
 
 test('the newsletter form posts the hostname to the fixed endpoint, no script needed', () => {
