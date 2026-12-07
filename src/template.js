@@ -9,7 +9,7 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 export default {
-  version: '0.7.11',
+  version: '0.7.12',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -33,10 +33,6 @@ export default {
     '.pfs-footer__badge--c0mpute:hover img,.pfs-footer__badge--c0mpute:focus-visible img{opacity:1}',
     '.pfs-footer__directories{margin-top:.4rem}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
-    // Labeled directory badge for directories that publish no badge image (Viesearch): favicon + text, so a
-    // bare 16px favicon never shows up as an unexplained icon.
-    '.pfs-footer a.pfs-footer__badge--labeled{display:inline-flex;align-items:center;gap:.4rem;box-sizing:border-box;height:32px;padding:0 .6rem;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:.35rem;line-height:1;font-size:.75rem;white-space:nowrap}',
-    '.pfs-footer a.pfs-footer__badge--labeled img{width:16px;height:16px;max-width:none}',
     '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
     '.pfs-footer__news{display:flex;justify-content:center}',
     '.pfs-footer__sub{display:flex;align-items:center;gap:.35rem;margin:0;flex-wrap:wrap;justify-content:center}',
@@ -98,10 +94,10 @@ export default {
     '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png" alt="Featured on AI Directories" width="200" height="42" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://aiagentsdirectory.com/agent/profullstack" rel="noopener" title="Discover Profullstack on AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Profullstack - Featured on AI Agents Directory" width="200" height="50" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="lazy"></a>',
-    // Viesearch has email-verified Profullstack in its free review queue; Viesearch publishes no badge image, so show its icon with a text label and a generic search link.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--labeled" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="" width="16" height="16" loading="lazy"><span>Profullstack on Viesearch</span></a>',
-    // c0mpute also has an email-verified free listing; same labeled icon with a generic search link.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--labeled" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="" width="16" height="16" loading="lazy"><span>c0mpute on Viesearch</span></a>',
+    // Viesearch has email-verified Profullstack in its free review queue; Viesearch publishes no badge image, so we ship our own badge SVGs in this package (badges/, served from jsDelivr at a pinned version).
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-profullstack.svg" alt="Profullstack on Viesearch" width="182" height="46" loading="lazy"></a>',
+    // c0mpute also has an email-verified free listing; same badge style with a generic search link.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-c0mpute.svg" alt="c0mpute on Viesearch" width="182" height="46" loading="lazy"></a>',
     // Badge-verified free listings (2026-12-06, mail UID 1049): these sister directories publish a free listing
     // once their dofollow badge is found on the listed homepage (matched by directory domain) and drop it after
     // 21 days without it. Keep these in the server-rendered row or the listings come down.
