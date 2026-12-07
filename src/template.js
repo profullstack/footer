@@ -9,7 +9,7 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 export default {
-  version: '0.7.10',
+  version: '0.7.11',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -33,6 +33,11 @@ export default {
     '.pfs-footer__badge--c0mpute:hover img,.pfs-footer__badge--c0mpute:focus-visible img{opacity:1}',
     '.pfs-footer__directories{margin-top:.4rem}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
+    // Labeled directory badge for directories that publish no badge image (Viesearch): favicon + text, so a
+    // bare 16px favicon never shows up as an unexplained icon.
+    '.pfs-footer a.pfs-footer__badge--labeled{display:inline-flex;align-items:center;gap:.4rem;box-sizing:border-box;height:32px;padding:0 .6rem;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:.35rem;line-height:1;font-size:.75rem;white-space:nowrap}',
+    '.pfs-footer a.pfs-footer__badge--labeled img{width:16px;height:16px;max-width:none}',
+    '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
     '.pfs-footer__news{display:flex;justify-content:center}',
     '.pfs-footer__sub{display:flex;align-items:center;gap:.35rem;margin:0;flex-wrap:wrap;justify-content:center}',
     '.pfs-footer__sub label{font:inherit;font-size:.8125rem;color:var(--pfs-footer-muted)}',
@@ -88,13 +93,15 @@ export default {
     // that require a backlink stay live while the badge remains in this server-rendered row.
     '<div class="pfs-footer__badges pfs-footer__directories">',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://twelve.tools" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/light-mode.png" alt="AI Directories Badge" width="200" height="46" loading="lazy"></a>',
+    // AI Directories' light-mode.png has white text (it is the badge for dark pages) and vanished on light
+    // footers; dark-mode.png has black text. Dark color schemes invert it in CSS (the renderer allows no <picture>).
+    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png" alt="Featured on AI Directories" width="200" height="42" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://aiagentsdirectory.com/agent/profullstack" rel="noopener" title="Discover Profullstack on AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Profullstack - Featured on AI Agents Directory" width="200" height="50" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="lazy"></a>',
-    // Viesearch has email-verified Profullstack in its free review queue; use its square icon and generic search link.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find Profullstack on Viesearch" width="32" height="32" loading="lazy"></a>',
-    // c0mpute also has an email-verified free listing; use the same square icon with a generic search link.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--square" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="Find c0mpute on Viesearch" width="32" height="32" loading="lazy"></a>',
+    // Viesearch has email-verified Profullstack in its free review queue; Viesearch publishes no badge image, so show its icon with a text label and a generic search link.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--labeled" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="" width="16" height="16" loading="lazy"><span>Profullstack on Viesearch</span></a>',
+    // c0mpute also has an email-verified free listing; same labeled icon with a generic search link.
+    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--labeled" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://viesearch.com/favicon.ico" alt="" width="16" height="16" loading="lazy"><span>c0mpute on Viesearch</span></a>',
     // Badge-verified free listings (2026-12-06, mail UID 1049): these sister directories publish a free listing
     // once their dofollow badge is found on the listed homepage (matched by directory domain) and drop it after
     // 21 days without it. Keep these in the server-rendered row or the listings come down.
