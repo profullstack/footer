@@ -1,6 +1,6 @@
 {
   "name": "@profullstack/footer",
-  "version": "0.7.11",
+  "version": "0.7.12",
   "type": "module",
   "description": "Profullstack's distributed footer engine for remote, agent-friendly site branding and navigation.",
   "keywords": ["footer", "webring", "openwebring", "copyright", "react", "nextjs", "hono", "ssr"],
@@ -18,7 +18,7 @@
     "./package.json": "./package.json"
   },
   "bin": { "profullstack-footer": "bin/profullstack-footer.js" },
-  "files": ["src", "bin", "index.d.ts", "react.d.ts", "template.json", "README.md", "LICENSE"],
+  "files": ["src", "bin", "badges", "index.d.ts", "react.d.ts", "template.json", "README.md", "LICENSE"],
   "sideEffects": ["./src/embed.js"],
   "peerDependencies": { "react": ">=18" },
   "peerDependenciesMeta": { "react": { "optional": true } },
