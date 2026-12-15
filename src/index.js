@@ -13,6 +13,8 @@ export {
   DEFAULT_OWNER,
   DEFAULT_RING,
   c0mputeBadge,
+  chatScript,
+  CHAT_SCRIPT_URL,
   c0mputeSiteUrl,
   canonicalSite,
   descriptor,

@@ -229,3 +229,16 @@ Env: `PROFULLSTACK_FOOTER_OFFLINE=1` never fetches; `PROFULLSTACK_FOOTER_VERSION
 template version; `PROFULLSTACK_FOOTER_TEMPLATE_URL` overrides the CDN URL.
 
 MIT © Profullstack, Inc.
+
+## AI chat bubble (optional, 0.7.13)
+
+Pass your CrawlProof project id as `chat` and the footer appends the CrawlProof chat widget
+(AI answers on c0mpute, "Text a human" hands the chat to you by SMS through smshub):
+
+```js
+footerHtml({ site: 'example.com', chat: '<crawlproof project id>', nonce })
+```
+
+Off by default. Sites that already run CrawlProof `stats.js` get the bubble from the
+dashboard switch (Stats -> AI chat) without this option; the widget mounts once either way.
+Needs `script-src` and `connect-src` for crawlproof.com.
