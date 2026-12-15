@@ -482,6 +482,7 @@ export function fill(tpl, vars) {
  *   pwamartHref?: string,
  *   builtIndieHref?: string,
  *   c0mputeBadge?: C0mputeBadgeOption,
+ *   chat?: string | false,
  * }} FooterOptions
  * @typedef {boolean | { theme?: 'light' | 'dark' }} C0mputeBadgeOption
  * @typedef {{ version: string, renderer: number, css: string, link: string, footer: string, houseLinks?: FooterLink[] }} FooterTemplate
@@ -546,13 +547,33 @@ export function renderFooter(template, opts) {
     subscribe: subscribe ? subTok : '',
     badges: siteBadges(publisherBadges, 'publisher') + siteBadges(opts.badges) + (c0 ? c0Tok : ''),
   });
-  return sanitizeHtml(filled, { styleToken: cssTok, textTokens: [subTok, c0Tok] })
-    .split(cssTok)
-    .join(css)
-    .split(subTok)
-    .join(subscribe)
-    .split(c0Tok)
-    .join(c0);
+  return (
+    sanitizeHtml(filled, { styleToken: cssTok, textTokens: [subTok, c0Tok] })
+      .split(cssTok)
+      .join(css)
+      .split(subTok)
+      .join(subscribe)
+      .split(c0Tok)
+      .join(c0) + chatScript(opts.chat, opts.nonce)
+  );
+}
+
+export const CHAT_SCRIPT_URL = 'https://crawlproof.com/chat.js';
+const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Opt-in AI chat bubble (CrawlProof chat plugin: AI on c0mpute, "Text a human" over smshub).
+ * `chat` is the site's CrawlProof project id. Built by the renderer, never by the template, so
+ * the sanitizer's no-script rule still holds for remote templates. Sites that already run
+ * crawlproof stats.js get the bubble without this; chat.js mounts once either way.
+ * @param {string | false | undefined} projectId
+ * @param {string} [nonce]
+ */
+export function chatScript(projectId, nonce) {
+  if (!projectId || !PROJECT_ID.test(String(projectId))) return '';
+  return `<script async src="${CHAT_SCRIPT_URL}" data-site="${escapeHtml(String(projectId).toLowerCase())}"${
+    nonce ? ` nonce="${escapeHtml(nonce)}"` : ''
+  }></script>`;
 }
 
 let tokenSeq = 0;
