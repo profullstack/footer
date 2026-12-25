@@ -30,6 +30,16 @@ Sites and agents fetch that JSON with read-only requests. Only an npm publisher 
 `@profullstack/footer` can publish a version and move the `latest` tag, so runtime apps never need a
 publish key.
 
+## Badges and launch directories
+
+Every footer has one scrolling strip: badges first (built.indie, PwaMart, SaaSRow and the directories that
+list us), then a plain followed link to each launch directory in `src/directories.js`. The links are in the
+server-rendered HTML, so a directory that verifies by backlink finds itself on every fleet site. The strip
+pauses on hover, press and keyboard focus, and is a swipeable row under reduced motion. It is CSS only.
+
+- New directory: add `[origin, name]` to `src/directories.js` (and to SubmitFleet's `catalog/launch-directories.json`).
+- A directory lists us: add its "Featured on" badge to `src/template.js`. Never add that badge before the listing is live.
+
 ## Next.js (App Router)
 
 ```jsx

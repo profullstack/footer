@@ -24,7 +24,7 @@ test('c0mputeBadge: true renders the exact link and image with the encoded site 
   const html = renderFooter(template, { site: 'https://example.com/some/page?x=1', c0mputeBadge: true });
   assert.ok(html.includes(EXACT), html);
   // Inside the footer's own badge row, after the house icons, and only once.
-  assert.match(html, /<div class="pfs-footer__badges">[\s\S]*data-c0mpute-badge[\s\S]*?<\/div>/);
+  assert.match(html, /<div class="pfs-footer__badges pfs-footer__track">[\s\S]*data-c0mpute-badge[\s\S]*?<\/div>/);
   assert.equal(html.split('data-c0mpute-badge').length, 2);
   assert.doesNotMatch(html, /data-cp-ad/);
   // The webring row is untouched.

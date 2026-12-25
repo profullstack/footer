@@ -91,13 +91,13 @@ test('every site shows the holi.days Advent badge, with its own site as the ref'
   assert.ok(html.includes('href="https://holi.days.pit.world/c/advent/2026?ref=https://www.a.test/"'));
   assert.ok(html.includes('<img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy">'));
   // Inside the badge row, once.
-  assert.match(html, /<div class="pfs-footer__badges">(?:(?!<\/div>)[\s\S])*pfs-footer__badge--holidays/);
+  assert.match(html, /<div class="pfs-footer__badges pfs-footer__track">(?:(?!<\/div>)[\s\S])*pfs-footer__badge--holidays/);
   assert.equal(html.split('pfs-footer__badge--holidays').length, 2);
 });
 
 test('every site shows the built.indie and PwaMart icons, linked to its own listing', () => {
   const html = renderFooter(template, { site: 'https://www.a.test/blog' });
-  assert.ok(html.includes('<div class="pfs-footer__badges">'));
+  assert.ok(html.includes('<div class="pfs-footer__badges pfs-footer__track">'));
   // The PwaMart link is the site's PwaMart ownership proof: https origin, path "/".
   assert.ok(html.includes('href="https://pwamart.com/for?site=https://www.a.test/"'));
   assert.ok(html.includes('href="https://built.indie.pit.world/for?site=https://www.a.test/"'));
@@ -252,7 +252,7 @@ test('publisher badge destinations reject unsafe URLs', () => {
 
 test('every site carries the Profullstack directory badges with generic markup', () => {
   const html = renderFooter(template, { site: 'https://profullstack.com/' });
-  const row = html.slice(html.indexOf('pfs-footer__directories'));
+  const row = html.slice(html.indexOf('class="pfs-footer__strip"'));
   for (const href of ['https://twelve.tools"', 'https://www.aidirectori.es/ai-tools/profullstack"', 'https://aiagentsdirectory.com/agent/profullstack"', 'https://nextbigproduct.com/product/profullstack"', 'https://viesearch.com/?q=profullstack"', 'https://viesearch.com/?q=c0mpute"']) {
     assert.ok(row.includes(`href="${href}`), href);
   }
@@ -261,12 +261,13 @@ test('every site carries the Profullstack directory badges with generic markup',
   // AI Directories: black-text badge on light pages, white-text badge only for dark color schemes.
   assert.ok(row.includes('pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png"'));
   assert.ok(html.includes('.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}'));
-  assert.doesNotMatch(row, /sumodir\.com|viesearch\.com[^\"]*\{\{site\}\}/);
+  // SumoDir is a plain directory link, never a badge: it has not listed us.
+  assert.doesNotMatch(row, /<img[^>]*sumodir\.com|viesearch\.com[^\"]*\{\{site\}\}/);
 });
 
 test('directory row carries the badge-verified sister directory badges (UID 1049)', () => {
   const html = renderFooter(template, { site: 'https://c0mpute.com/' });
-  const row = html.slice(html.indexOf('pfs-footer__directories'));
+  const row = html.slice(html.indexOf('class="pfs-footer__strip"'));
   for (const [d, slug] of [['thedevtoolsdir.com', 'c0mpute'], ['thedevtoolsindex.com', 'c0mpute'], ['thedevtoolslist.com', 'c0mpute'], ['thesaasdir.com', 'c0mpute'], ['saaslineup.com', 'c0mpute'], ['theaitoolsdir.com', 'profullstack'], ['indielineup.com', 'profullstack']]) {
     assert.ok(row.includes(`href="https://${d}/product/${slug}?ref=badge"`), d);
     assert.ok(row.includes(`src="https://${d}/badge/${slug}.svg"`), d);
