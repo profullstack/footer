@@ -127,10 +127,14 @@ jobs:
               echo "::warning::jsDelivr still rate-limited the purge for ${reset}s"
             fi
           fi
+          # The CDN caches one copy per Accept-Encoding. Sites (node, bun) ask for brotli, and on 0.8.0 that copy
+          # stayed on 0.7.13 while plain curl already saw the new one. Check both, and purge again every 2 minutes.
+          version_for() { curl -fsSI -H "Accept-Encoding: $1" "$CDN_URL" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-jsd-version"{print $2}'; }
           for attempt in $(seq 1 60); do
-            got="$(curl -fsSI "$CDN_URL" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-jsd-version"{print $2}')"
-            if [ "$got" = "$VERSION" ]; then echo "jsDelivr @latest serves $VERSION"; exit 0; fi
-            echo "jsDelivr @latest still on ${got:-?} (attempt $attempt/60)"
+            plain="$(version_for identity)"; brotli="$(version_for 'gzip, deflate, br')"
+            if [ "$plain" = "$VERSION" ] && [ "$brotli" = "$VERSION" ]; then echo "jsDelivr @latest serves $VERSION"; exit 0; fi
+            echo "jsDelivr @latest still on ${plain:-?} (plain) / ${brotli:-?} (brotli) (attempt $attempt/60)"
+            if [ $((attempt % 6)) -eq 0 ]; then curl -sS "$PURGE_URL" >/dev/null || true; fi
             sleep 20
           done
           echo "::warning::jsDelivr @latest did not reach $VERSION in 20 minutes; verify and purge by hand"
