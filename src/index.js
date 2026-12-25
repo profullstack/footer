@@ -6,7 +6,7 @@
 // rollout: no site has to bump, rebuild or redeploy.
 
 import bundled from './template.js';
-import { RENDERER, renderFooter, descriptor } from './render.js';
+import { RENDERER, renderFooter, descriptor, siteHost } from './render.js';
 
 export {
   RENDERER,
@@ -19,6 +19,8 @@ export {
   canonicalSite,
   descriptor,
   escapeHtml,
+  listingBadge,
+  siteHost,
   renderFooter,
   ringLinks,
   safeUrl,
@@ -200,8 +202,52 @@ async function fetchFresh(opts, url, cache, now) {
   }
 }
 
-/** Forget the cached template (tests, or a manual refresh hook). */
+export const LISTINGS_URL = 'https://submitfleet.pwa.pit.world/badges';
+/** @type {Map<string, { value: any[] | undefined, until: number, pending: Promise<any> | null }>} */
+const listingCaches = new Map();
+
+/**
+ * Where this site is listed, from SubmitFleet, which files the listings and keeps the ids. Undefined
+ * when it cannot say (or knows none): the template's own copy is used then. Never throws, never waits
+ * longer than `timeoutMs`.
+ * @param {string} site
+ * @param {{ fetch?: typeof fetch, timeoutMs?: number, ttlMs?: number, now?: () => number }} [opts]
+ */
+export async function siteListings(site, opts = {}) {
+  const host = siteHost(site);
+  let c = listingCaches.get(host);
+  if (!c) listingCaches.set(host, (c = { value: undefined, until: 0, pending: null }));
+  const now = opts.now ?? Date.now;
+  const next = !opts.fetch && underNext(); // Next caches the fetch itself and must see it (see latestTemplate)
+  if (!next && now() < c.until) return c.value;
+  if (!next && c.pending) return c.value ?? c.pending;
+  const doFetch = opts.fetch ?? globalThis.fetch;
+  if (typeof doFetch !== 'function') return undefined;
+  c.pending = (async () => {
+    try {
+      const res = await doFetch(`${LISTINGS_URL}/${host}.json`, {
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 1500),
+        headers: { accept: 'application/json' },
+        // @ts-ignore Next's fetch extension
+        next: { revalidate: NEXT_REVALIDATE_S },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { listings } = await res.json();
+      c.value = Array.isArray(listings) && listings.length ? listings.slice(0, 60) : undefined;
+      c.until = now() + (opts.ttlMs ?? DEFAULT_TTL_MS);
+    } catch {
+      c.until = now() + FAILURE_TTL_MS;
+    } finally {
+      c.pending = null;
+    }
+    return c.value;
+  })();
+  return c.value ?? c.pending;
+}
+
+/** Forget the cached template and listings (tests, or a manual refresh hook). */
 export function resetTemplateCache() {
+  listingCaches.clear();
   caches.clear();
 }
 
@@ -210,8 +256,16 @@ export function resetTemplateCache() {
  * @param {import('./render.js').FooterOptions & { template?: import('./render.js').FooterTemplate, version?: string, templateUrl?: string }} opts
  */
 export async function footerHtml(opts) {
-  const template = opts.template ?? (await latestTemplate({ version: opts.version, url: opts.templateUrl }));
-  return renderFooter(template, opts);
+  // A site that pins its template (a version, an env override, its own copy) has opted out of remote
+  // changes, so its listings come from that template too, unless it passes them.
+  const env = typeof process !== 'undefined' ? process.env ?? {} : {};
+  const live =
+    opts.listings === undefined && !opts.template && !opts.version && !opts.templateUrl && !env.PROFULLSTACK_FOOTER_VERSION && !env.PROFULLSTACK_FOOTER_TEMPLATE_URL && !wantsBundled(opts, env);
+  const [template, listings] = await Promise.all([
+    opts.template ?? latestTemplate({ version: opts.version, url: opts.templateUrl }),
+    live ? siteListings(opts.site) : opts.listings,
+  ]);
+  return renderFooter(template, { ...opts, listings });
 }
 
 /**

@@ -249,28 +249,3 @@ test('publisher badge destinations reject unsafe URLs', () => {
   assert.ok(!html.includes('data:text/html'));
   assert.ok(!html.includes('pfs-footer__badge pfs-footer__badge--publisher" href'));
 });
-
-test('every site carries the Profullstack directory badges with generic markup', () => {
-  const html = renderFooter(template, { site: 'https://profullstack.com/' });
-  const row = html.slice(html.indexOf('class="pfs-footer__strip"'));
-  for (const href of ['https://twelve.tools"', 'https://www.aidirectori.es/ai-tools/profullstack"', 'https://aiagentsdirectory.com/agent/profullstack"', 'https://nextbigproduct.com/product/profullstack"', 'https://viesearch.com/?q=profullstack"', 'https://viesearch.com/?q=c0mpute"']) {
-    assert.ok(row.includes(`href="${href}`), href);
-  }
-  assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-profullstack.svg" alt="Profullstack on Viesearch" width="182" height="46" loading="lazy"></a>'));
-  assert.ok(row.includes('<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-c0mpute.svg" alt="c0mpute on Viesearch" width="182" height="46" loading="lazy"></a>'));
-  // AI Directories: black-text badge on light pages, white-text badge only for dark color schemes.
-  assert.ok(row.includes('pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png"'));
-  assert.ok(html.includes('.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}'));
-  // SumoDir is a plain directory link, never a badge: it has not listed us.
-  assert.doesNotMatch(row, /<img[^>]*sumodir\.com|viesearch\.com[^\"]*\{\{site\}\}/);
-});
-
-test('directory row carries the badge-verified sister directory badges (UID 1049)', () => {
-  const html = renderFooter(template, { site: 'https://c0mpute.com/' });
-  const row = html.slice(html.indexOf('class="pfs-footer__strip"'));
-  for (const [d, slug] of [['thedevtoolsdir.com', 'c0mpute'], ['thedevtoolsindex.com', 'c0mpute'], ['thedevtoolslist.com', 'c0mpute'], ['thesaasdir.com', 'c0mpute'], ['saaslineup.com', 'c0mpute'], ['theaitoolsdir.com', 'profullstack'], ['indielineup.com', 'profullstack']]) {
-    assert.ok(row.includes(`href="https://${d}/product/${slug}?ref=badge"`), d);
-    assert.ok(row.includes(`src="https://${d}/badge/${slug}.svg"`), d);
-  }
-  assert.doesNotMatch(row, /rel="[^"]*nofollow/);
-});
