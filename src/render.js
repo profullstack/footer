@@ -123,11 +123,14 @@ export function listingBadge(l, host) {
   const img = l.badge_url && /^https:/i.test(l.badge_url) ? safeUrl(l.badge_url) : null;
   if (!img) return `<a ${own} href="${escapeHtml(href)}" rel="noopener">Featured on ${escapeHtml(name)}</a>`;
   // Directories with /badge/<id>.svg hand out their link with ?ref=badge; print it the way they do.
+  // One copied from the directory's embed code (`attrs` is there) is printed exactly as it was given.
   const to = new URL(href);
-  if (!to.search && new URL(img).pathname === `/badge/${to.pathname.split('/').filter(Boolean).pop()}.svg`) to.search = '?ref=badge';
+  const exact = l.attrs && typeof l.attrs === 'object';
+  const data = exact ? Object.entries(l.attrs).filter(([k]) => /^data-(?!pfs)[a-z0-9-]{1,40}$/.test(k)).map(([k, v]) => ` ${k}="${escapeHtml(String(v))}"`).join('') : '';
+  if (!exact && !to.search && new URL(img).pathname === `/badge/${to.pathname.split('/').filter(Boolean).pop()}.svg`) to.search = '?ref=badge';
   const cls = to.hostname.endsWith('aidirectori.es') ? ' pfs-footer__badge--aidir' : '';
   return (
-    `<a class="pfs-footer__badge pfs-footer__badge--directory${cls}" ${own} href="${escapeHtml(to.href)}" rel="noopener">` +
+    `<a class="pfs-footer__badge pfs-footer__badge--directory${cls}" ${own} href="${escapeHtml(exact ? href : to.href)}" rel="noopener"${data}>` +
     `<img src="${escapeHtml(img)}" alt="Featured on ${escapeHtml(name)}" height="32" loading="lazy"></a>`
   );
 }
@@ -531,7 +534,7 @@ export function fill(tpl, vars) {
  *   chat?: string | false,
  *   listings?: FooterListing[] | false,
  * }} FooterOptions
- * @typedef {{ url: string, name?: string, directory?: string, badge_url?: string | null }} FooterListing
+ * @typedef {{ url: string, name?: string, directory?: string, badge_url?: string | null, attrs?: Record<string, string> }} FooterListing
  * @typedef {boolean | { theme?: 'light' | 'dark' }} C0mputeBadgeOption
  * @typedef {{ version: string, renderer: number, css: string, link: string, footer: string, houseLinks?: FooterLink[] }} FooterTemplate
  */
