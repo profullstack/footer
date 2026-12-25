@@ -9,12 +9,17 @@
 // render.js does not fill; older installs then keep their bundled template.
 
 import directories from './directories.js';
+import listings from './listings.js';
+import { listingBadge } from './render.js';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const listingBadges = Object.entries(listings).flatMap(([host, own]) => own.map((l) => listingBadge(l, host))).join('');
+// Installs older than 0.9.0 print every site's listings; these rules leave each site its own.
+const listingCss = Object.keys(listings).map((h) => `.pfs-footer [data-pfs-site*="/${h}/"] a[data-pfs-for="${h}"],.pfs-footer [data-pfs-site*=".${h}/"][data-pfs-site*="/www."] a[data-pfs-for="${h}"]{display:inline-block}`);
 const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
 
 export default {
-  version: '0.8.0',
+  version: '0.9.0',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -47,6 +52,8 @@ export default {
     '@keyframes pfs-footer-scroll{to{transform:translateX(min(0px,calc(100cqw - 100%)))}}',
     '@media (prefers-reduced-motion:reduce){.pfs-footer__strip{overflow-x:auto}.pfs-footer__badges.pfs-footer__track{animation:none}}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
+    '.pfs-footer a[data-pfs-for]{display:none}',
+    ...listingCss,
     '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
     '.pfs-footer__news{display:flex;justify-content:center}',
     '.pfs-footer__sub{display:flex;align-items:center;gap:.35rem;margin:0;flex-wrap:wrap;justify-content:center}',
@@ -90,7 +97,7 @@ export default {
     // They live in the template,
     // not the renderer, so every install gets them from the CDN with no redeploy. A site that passes its own
     // pwamartHref/builtIndieHref (renderer 0.6.5+) gets those instead: CSS hides these defaults then.
-    '<nav class="pfs-footer__strip" aria-label="Badges and launch directories"><div class="pfs-footer__badges pfs-footer__track">',
+    '<nav class="pfs-footer__strip" aria-label="Badges and launch directories" data-pfs-site="{{site}}"><div class="pfs-footer__badges pfs-footer__track">',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://built.indie.pit.world/for?site={{site}}"><img src="https://built.indie.pit.world/favicon.svg" alt="Find this site on built.indie" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://pwamart.com/for?site={{site}}"><img src="https://pwamart.com/icon.svg" alt="Find this site on PwaMart" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://saasrow.pwa.pit.world/for?site={{site}}"><img src="https://saasrow.pwa.pit.world/icon-192.png" alt="Find this site on SaaSRow" width="32" height="32" loading="lazy"></a>',
@@ -99,28 +106,8 @@ export default {
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
     '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy"></a>',
     '{{{badges}}}',
-    // Profullstack's own directory listings. Their generic badges are shared with every fleet site; listings
-    // that require a backlink stay live while the badge remains in this server-rendered row.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://twelve.tools" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"></a>',
-    // AI Directories' light-mode.png has white text (it is the badge for dark pages) and vanished on light
-    // footers; dark-mode.png has black text. Dark color schemes invert it in CSS (the renderer allows no <picture>).
-    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png" alt="Featured on AI Directories" width="200" height="42" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://aiagentsdirectory.com/agent/profullstack" rel="noopener" title="Discover Profullstack on AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Profullstack - Featured on AI Agents Directory" width="200" height="50" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="lazy"></a>',
-    // Viesearch has email-verified Profullstack in its free review queue; Viesearch publishes no badge image, so we ship our own badge SVGs in this package (badges/, served from jsDelivr at a pinned version).
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-profullstack.svg" alt="Profullstack on Viesearch" width="182" height="46" loading="lazy"></a>',
-    // c0mpute also has an email-verified free listing; same badge style with a generic search link.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-c0mpute.svg" alt="c0mpute on Viesearch" width="182" height="46" loading="lazy"></a>',
-    // Badge-verified free listings (2026-12-06, mail UID 1049): these sister directories publish a free listing
-    // once their dofollow badge is found on the listed homepage (matched by directory domain) and drop it after
-    // 21 days without it. Keep these in the server-rendered row or the listings come down.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsdir.com/badge/c0mpute.svg" alt="Featured on TheDevToolsDir" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsindex.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsindex.com/badge/c0mpute.svg" alt="Featured on TheDevToolsIndex" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolslist.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolslist.com/badge/c0mpute.svg" alt="Featured on TheDevToolsList" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thesaasdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thesaasdir.com/badge/c0mpute.svg" alt="Featured on TheSaaSDir" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://saaslineup.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://saaslineup.com/badge/c0mpute.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://theaitoolsdir.com/product/profullstack?ref=badge" rel="noopener"><img src="https://theaitoolsdir.com/badge/profullstack.svg" alt="Featured on TheAIToolsDir" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://indielineup.com/product/profullstack?ref=badge" rel="noopener"><img src="https://indielineup.com/badge/profullstack.svg" alt="Featured on IndieLineup" width="160" height="44" loading="lazy"></a>',
+    // Each site's own listings (listings.js), tagged with whose they are: a site shows only its own.
+    listingBadges,
     // Every launch directory we submit to (directories.js), as an ordinary followed link.
     directoryLinks,
     '</div></nav>',

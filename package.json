@@ -1,6 +1,6 @@
 {
   "name": "@profullstack/footer",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "description": "Profullstack's distributed footer engine for remote, agent-friendly site branding and navigation.",
   "keywords": ["footer", "webring", "openwebring", "copyright", "react", "nextjs", "hono", "ssr"],
@@ -25,6 +25,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "build": "node scripts/build-json.js",
+    "listings": "node scripts/listings.js",
     "test": "node --test",
     "prepack": "node scripts/build-json.js"
   }

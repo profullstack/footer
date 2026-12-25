@@ -16,8 +16,8 @@ const EXACT =
 
 test('c0mpute badge is off by default', () => {
   const html = renderFooter(template, { site: 'https://example.com/' });
-  assert.doesNotMatch(html, /c0mpute\.com|data-c0mpute-badge/);
-  assert.doesNotMatch(renderFooter(template, { site: 'https://example.com/', c0mputeBadge: false }), /c0mpute\.com/);
+  assert.doesNotMatch(html, /"https:\/\/c0mpute\.com|data-c0mpute-badge/);
+  assert.doesNotMatch(renderFooter(template, { site: 'https://example.com/', c0mputeBadge: false }), /"https:\/\/c0mpute\.com/);
 });
 
 test('c0mputeBadge: true renders the exact link and image with the encoded site URL', () => {
@@ -52,7 +52,7 @@ test('a site that is not http(s) renders no badge', () => {
     assert.equal(c0mputeSiteUrl(bad), '', bad);
   }
   const html = renderFooter(template, { site: 'ftp://example.com', c0mputeBadge: true });
-  assert.doesNotMatch(html, /c0mpute\.com|data-c0mpute-badge/);
+  assert.doesNotMatch(html, /"https:\/\/c0mpute\.com|data-c0mpute-badge/);
 });
 
 test('the site URL is escaped in attributes', () => {
@@ -77,7 +77,7 @@ test('CLI --c0mpute-badge prints the badge', () => {
   const dark = execFileSync(process.execPath, [bin, 'html', '--offline', '--site', 'example.com', '--c0mpute-badge-theme', 'dark'], { encoding: 'utf8' });
   assert.ok(dark.includes('&amp;theme=dark'));
   const off = execFileSync(process.execPath, [bin, 'html', '--offline', '--site', 'https://example.com/'], { encoding: 'utf8' });
-  assert.doesNotMatch(off, /c0mpute\.com|data-c0mpute-badge/);
+  assert.doesNotMatch(off, /"https:\/\/c0mpute\.com|data-c0mpute-badge/);
 });
 
 // React has no install here (the package has no dependencies), so resolve `react` to a stub whose
@@ -95,7 +95,7 @@ test('React Footer and FooterSync server-render the badge into the HTML', async 
   const sync = FooterSync({ site: 'https://example.com/', c0mputeBadge: true });
   assert.ok(sync.props.dangerouslySetInnerHTML.__html.includes(EXACT));
   const off = FooterSync({ site: 'https://example.com/' });
-  assert.doesNotMatch(off.props.dangerouslySetInnerHTML.__html, /c0mpute\.com|data-c0mpute-badge/);
+  assert.doesNotMatch(off.props.dangerouslySetInnerHTML.__html, /"https:\/\/c0mpute\.com|data-c0mpute-badge/);
   const el = await Footer({ site: 'https://example.com/', c0mputeBadge: { theme: 'dark' }, version: 'bundled' });
   assert.ok(el.props.dangerouslySetInnerHTML.__html.includes('&amp;theme=dark'));
   assert.equal(footerHtmlSync({ site: 'https://example.com/', c0mputeBadge: true }), sync.props.dangerouslySetInnerHTML.__html);

@@ -38,7 +38,13 @@ server-rendered HTML, so a directory that verifies by backlink finds itself on e
 pauses on hover, press and keyboard focus, and is a swipeable row under reduced motion. It is CSS only.
 
 - New directory: add `[origin, name]` to `src/directories.js` (and to SubmitFleet's `catalog/launch-directories.json`).
-- A directory lists us: add its "Featured on" badge to `src/template.js`. Never add that badge before the listing is live.
+- A directory lists a site: save the listing on that product's page in SubmitFleet ("Live listings"), then run
+  `npm run listings [host]` and release. Never save one before it is live.
+
+Listings belong to one site. `c0mpute.com` links to `/product/c0mpute`, `profullstack.com` to `/product/profullstack`,
+and a site with no listing shows no "Featured on" badge. `footerHtml` asks SubmitFleet for the site's listings while
+rendering (cached, 1.5 s at most) and falls back to the copy in the template. To set them yourself, pass
+`listings: [{ url, name, badge_url }]`, or `false` for none; in the browser embed use `data-listings`.
 
 ## Next.js (App Router)
 

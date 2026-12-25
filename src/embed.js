@@ -49,6 +49,7 @@ export async function mount(root = document) {
       links: parse(d.links),
       owner: parse(d.owner),
       badges: parse(d.badges),
+      listings: parse(d.listings),
       c0mputeBadge: c0mputeOption(d.c0mputeBadge),
     });
     const tpl = document.createElement('template');

@@ -105,6 +105,52 @@ export function siteBadges(badges, kind = 'site') {
     .join('');
 }
 
+/** The host a site's listings are filed under: lowercase, no www. @param {string} site */
+export function siteHost(site) {
+  return new URL(canonicalSite(site)).host.replace(/^www\./, '');
+}
+
+/**
+ * One site's own listing on one directory: its badge there, linked to its page there. Without a badge
+ * image it is a text link. `data-pfs-for` says whose it is (see ownListings).
+ * @param {FooterListing} l @param {string} host
+ */
+export function listingBadge(l, host) {
+  const href = safeUrl(l?.url);
+  if (!href || !/^https:/i.test(href)) return '';
+  const name = String(l.name || l.directory || new URL(href).hostname);
+  const own = `data-pfs-for="${escapeHtml(host)}"`;
+  const img = l.badge_url && /^https:/i.test(l.badge_url) ? safeUrl(l.badge_url) : null;
+  if (!img) return `<a ${own} href="${escapeHtml(href)}" rel="noopener">Featured on ${escapeHtml(name)}</a>`;
+  // Directories with /badge/<id>.svg hand out their link with ?ref=badge; print it the way they do.
+  const to = new URL(href);
+  if (!to.search && new URL(img).pathname === `/badge/${to.pathname.split('/').filter(Boolean).pop()}.svg`) to.search = '?ref=badge';
+  const cls = to.hostname.endsWith('aidirectori.es') ? ' pfs-footer__badge--aidir' : '';
+  return (
+    `<a class="pfs-footer__badge pfs-footer__badge--directory${cls}" ${own} href="${escapeHtml(to.href)}" rel="noopener">` +
+    `<img src="${escapeHtml(img)}" alt="Featured on ${escapeHtml(name)}" height="32" loading="lazy"></a>`
+  );
+}
+
+/**
+ * Keep only this site's listings. The template carries every site's (an install older than 0.9.0 can
+ * only hide the others with the template's CSS); `live` ones replace what the template knows.
+ * @param {string} html @param {string} site @param {FooterListing[] | false | undefined} live
+ */
+function ownListings(html, site, live) {
+  const host = siteHost(site);
+  let first = true;
+  const fresh = Array.isArray(live) ? live.map((l) => listingBadge(l, host)).join('') : '';
+  const replace = live === false || fresh !== '';
+  return html
+    .replace(/<a\b[^>]*\sdata-pfs-for="([^"]*)"[^>]*>[\s\S]*?<\/a>/g, (m, whose) => {
+      const before = first ? fresh : '';
+      first = false;
+      return before + (!replace && whose === host ? m : '');
+    })
+    .replace(/(<a\b[^>]*)\sdata-pfs-for="[^"]*"/g, '$1');
+}
+
 /**
  * The site URL the c0mpute gallery keys a listing by: scheme + host, no trailing slash. A bare host
  * becomes `https://<host>`. Anything that is not http(s) gives ''.
@@ -483,7 +529,9 @@ export function fill(tpl, vars) {
  *   builtIndieHref?: string,
  *   c0mputeBadge?: C0mputeBadgeOption,
  *   chat?: string | false,
+ *   listings?: FooterListing[] | false,
  * }} FooterOptions
+ * @typedef {{ url: string, name?: string, directory?: string, badge_url?: string | null }} FooterListing
  * @typedef {boolean | { theme?: 'light' | 'dark' }} C0mputeBadgeOption
  * @typedef {{ version: string, renderer: number, css: string, link: string, footer: string, houseLinks?: FooterLink[] }} FooterTemplate
  */
@@ -548,7 +596,7 @@ export function renderFooter(template, opts) {
     badges: siteBadges(publisherBadges, 'publisher') + siteBadges(opts.badges) + (c0 ? c0Tok : ''),
   });
   return (
-    sanitizeHtml(filled, { styleToken: cssTok, textTokens: [subTok, c0Tok] })
+    ownListings(sanitizeHtml(filled, { styleToken: cssTok, textTokens: [subTok, c0Tok] }), opts.site, opts.listings)
       .split(cssTok)
       .join(css)
       .split(subTok)
