@@ -19,7 +19,7 @@ const listingCss = Object.keys(listings).map((h) => `.pfs-footer [data-pfs-site*
 const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
 
 export default {
-  version: '0.9.0',
+  version: '0.9.1',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',

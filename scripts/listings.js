@@ -10,7 +10,9 @@ for (const host of hosts) {
   const res = await fetch(`https://submitfleet.pwa.pit.world/badges/${host}.json`);
   if (!res.ok) throw new Error(`${host}: HTTP ${res.status}`);
   const { listings } = await res.json();
-  if (listings.length) out[host] = listings;
+  // Badges a directory asked for (attrs) are read live by the site itself: here they would weigh on every page of every site.
+  const kept = listings.filter((l) => !l.attrs);
+  if (kept.length) out[host] = kept;
   console.log(`${host}: ${listings.length}`);
 }
 writeFileSync(new URL('../src/listings.js', import.meta.url), `// Written by scripts/listings.js from SubmitFleet. Do not edit by hand.\nexport default ${JSON.stringify(out, null, 2)};\n`);

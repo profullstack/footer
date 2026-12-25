@@ -233,7 +233,7 @@ export async function siteListings(site, opts = {}) {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { listings } = await res.json();
-      c.value = Array.isArray(listings) && listings.length ? listings.slice(0, 60) : undefined;
+      c.value = Array.isArray(listings) && listings.length ? listings.slice(0, 300) : undefined;
       c.until = now() + (opts.ttlMs ?? DEFAULT_TTL_MS);
     } catch {
       c.until = now() + FAILURE_TTL_MS;

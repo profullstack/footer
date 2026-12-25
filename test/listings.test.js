@@ -36,6 +36,12 @@ test('listings passed in, or read live, replace the template\'s; false shows non
   assert.doesNotMatch(evil, /javascript:|http:\/\/x\.test/);
 });
 
+test('a badge copied from embed code is printed exactly, with its data attributes only', () => {
+  const html = renderFooter(template, { site: 'https://a.test/', listings: [{ url: 'https://d.dev/product/acme', name: 'D', badge_url: 'https://d.dev/badge/acme.svg', attrs: { 'data-d-badge': 'ac"me', onclick: 'x', 'data-pfs-for': 'y' } }] });
+  assert.ok(html.includes('href="https://d.dev/product/acme" rel="noopener" data-d-badge="ac&quot;me"><img'), html.slice(html.indexOf('d.dev') - 200, html.indexOf('d.dev') + 200));
+  assert.doesNotMatch(html, /onclick/);
+});
+
 test('footerHtml reads the site\'s listings from SubmitFleet, and keeps going without it', async () => {
   const real = globalThis.fetch;
   const asked = [];
@@ -56,7 +62,7 @@ test('footerHtml reads the site\'s listings from SubmitFleet, and keeps going wi
     // Pinned: nothing but the pinned template is read.
     resetTemplateCache();
     asked.length = 0;
-    await footerHtml({ site: 'https://c0mpute.com/', version: '0.9.0' });
+    await footerHtml({ site: 'https://c0mpute.com/', version: '0.9.1' });
     assert.ok(!asked.some((u) => u.includes('/badges/')));
   } finally {
     globalThis.fetch = real;
