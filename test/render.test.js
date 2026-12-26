@@ -200,7 +200,7 @@ test('a site can point the publisher icons elsewhere; CSS then hides the default
   assert.ok(html.includes('src="https://pwamart.com/icon.svg"'));
   assert.ok(html.includes('class="pfs-footer__badge pfs-footer__badge--publisher" href="https://built.indie.pit.world/p/a"'));
   assert.ok(html.includes('src="https://built.indie.pit.world/favicon.svg"'));
-  assert.ok(template.css.includes('.pfs-footer__badge--publisher img{width:32px;height:32px'));
+  assert.ok(template.css.includes('.pfs-footer__badge--publisher img{width:26px;height:26px'));
 });
 
 test('shared footer includes the Profullstack pro directory', () => {
@@ -248,4 +248,11 @@ test('publisher badge destinations reject unsafe URLs', () => {
   assert.ok(!html.includes('javascript:'));
   assert.ok(!html.includes('data:text/html'));
   assert.ok(!html.includes('pfs-footer__badge pfs-footer__badge--publisher" href'));
+});
+
+test('our own directories come first in the strip, as badges with their names', () => {
+  assert.match(template.css, /a\.pfs-footer__badge--publisher\{order:-1;/);
+  for (const [href, name] of [['built.indie', 'built.indie'], ['pwamart.com', 'PwaMart'], ['saasrow', 'SaaSRow']]) {
+    assert.ok(template.css.includes(`.pfs-footer__badge--publisher[href*="${href}"]::after{content:"${name}"`), name);
+  }
 });
