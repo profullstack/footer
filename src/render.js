@@ -99,7 +99,7 @@ export function siteBadges(badges, kind = 'site') {
         .join('');
       return (
         `<a class="pfs-footer__badge pfs-footer__badge--${badgeClass}" href="${escapeHtml(b.href)}">` +
-        `<img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt ?? '')}"${size} loading="lazy"></a>`
+        `<img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt ?? '')}"${size} loading="eager"></a>`
       );
     })
     .join('');
@@ -131,7 +131,7 @@ export function listingBadge(l, host) {
   const cls = to.hostname.endsWith('aidirectori.es') ? ' pfs-footer__badge--aidir' : '';
   return (
     `<a class="pfs-footer__badge pfs-footer__badge--directory${cls}" ${own} href="${escapeHtml(exact ? href : to.href)}" rel="noopener"${data}>` +
-    `<img src="${escapeHtml(img)}" alt="Featured on ${escapeHtml(name)}" height="32" loading="lazy"></a>`
+    `<img src="${escapeHtml(img)}" alt="Featured on ${escapeHtml(name)}" height="32" loading="eager"></a>`
   );
 }
 
@@ -190,7 +190,7 @@ export function c0mputeBadge(site, option = true) {
   const src = `https://c0mpute.com/badge.svg?url=${enc}${dark ? '&theme=dark' : ''}`;
   return (
     `<a class="pfs-footer__badge pfs-footer__badge--c0mpute" href="${escapeHtml(href)}" rel="noopener" data-c0mpute-badge>` +
-    `<img src="${escapeHtml(src)}" alt="Listed on the c0mpute gallery" width="170" height="36" loading="lazy" decoding="async"></a>`
+    `<img src="${escapeHtml(src)}" alt="Listed on the c0mpute gallery" width="170" height="36" loading="eager" decoding="async"></a>`
   );
 }
 

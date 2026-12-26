@@ -32,13 +32,17 @@ const dirIcon = (href) => {
 const directoryLinks = directories
   .map(([href, name]) => {
     const icon = dirIcon(href);
-    const img = icon ? `<img class="pfs-footer__dir-ico" src="${esc(icon)}" alt="" width="16" height="16" loading="lazy" decoding="async">` : '';
+    // loading="eager": the strip is overflow-hidden and transform-animated, so a lazy image clipped off
+    // to the right never intersects the viewport and never loads -- 0.9.4 shipped lazy and only the ~7
+    // icons visible at rest appeared, the other ~447 stayed blank. Every strip image loads eagerly
+    // instead (confirmed all 454 favicons load, none rate-limited).
+    const img = icon ? `<img class="pfs-footer__dir-ico" src="${esc(icon)}" alt="" width="16" height="16" loading="eager" decoding="async">` : '';
     return `<a class="pfs-footer__dir" href="${href}" rel="noopener">${img}${esc(name)}</a>`;
   })
   .join('');
 
 export default {
-  version: '0.9.4',
+  version: '0.9.5',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -135,7 +139,7 @@ export default {
     // The holi.days Advent calendar badge (2026-12-03), tagged with the site it is shown on. holi.days cuts
     // ?ref= down to the host (https://a.test/ counts as a.test), so {{site}} credits each site's own domain
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
-    '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="eager"></a>',
     '{{{badges}}}',
     // Each site's own listings (listings.js), tagged with whose they are: a site shows only its own.
     listingBadges,

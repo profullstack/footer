@@ -12,7 +12,7 @@ const HREF = 'https://c0mpute.com/gallery?ref=https%3A%2F%2Fexample.com';
 const SRC = 'https://c0mpute.com/badge.svg?url=https%3A%2F%2Fexample.com';
 const EXACT =
   `<a class="pfs-footer__badge pfs-footer__badge--c0mpute" href="${HREF}" rel="noopener" data-c0mpute-badge>` +
-  `<img src="${SRC}" alt="Listed on the c0mpute gallery" width="170" height="36" loading="lazy" decoding="async"></a>`;
+  `<img src="${SRC}" alt="Listed on the c0mpute gallery" width="170" height="36" loading="eager" decoding="async"></a>`;
 
 test('c0mpute badge is off by default', () => {
   const html = renderFooter(template, { site: 'https://example.com/' });

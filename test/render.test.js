@@ -89,7 +89,7 @@ test('every site shows the SaaSRow icon, linked by its own domain (the backlink 
 test('every site shows the holi.days Advent badge, with its own site as the ref', () => {
   const html = renderFooter(template, { site: 'https://www.a.test/blog' });
   assert.ok(html.includes('href="https://holi.days.pit.world/c/advent/2026?ref=https://www.a.test/"'));
-  assert.ok(html.includes('<img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy">'));
+  assert.ok(html.includes('<img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="eager">'));
   // Inside the badge row, once.
   assert.match(html, /<div class="pfs-footer__badges pfs-footer__track">(?:(?!<\/div>)[\s\S])*pfs-footer__badge--holidays/);
   assert.equal(html.split('pfs-footer__badge--holidays').length, 2);
@@ -216,7 +216,7 @@ test('site badges render only on the site that passes them', () => {
   const html = renderFooter(template, { site: 'https://a.test/', year: 2026, badges: [badge] });
   const at = html.indexOf('<a class="pfs-footer__badge pfs-footer__badge--site" href="https://foundplay.io/games/g?utm_source=badge">');
   assert.ok(at > -1);
-  assert.ok(html.includes('<img src="https://foundplay.io/badge/g.svg" alt="Play G on Foundplay" width="242" height="28" loading="lazy">'));
+  assert.ok(html.includes('<img src="https://foundplay.io/badge/g.svg" alt="Play G on Foundplay" width="242" height="28" loading="eager">'));
   assert.ok(!renderFooter(template, { site: 'https://a.test/', year: 2026 }).includes('pfs-footer__badge--site"'));
 });
 
@@ -232,7 +232,7 @@ test('site badges drop unsafe URLs and escape attributes', () => {
   });
   assert.equal(html.split('pfs-footer__badge--site"').length - 1, 1);
   assert.ok(html.includes('href="https://x.test/?a=&quot;b&quot;"'));
-  assert.ok(html.includes('alt="&quot;&gt;&lt;script&gt;" loading="lazy"'));
+  assert.ok(html.includes('alt="&quot;&gt;&lt;script&gt;" loading="eager"'));
 });
 
 test('publisher badge destinations reject unsafe URLs', () => {
