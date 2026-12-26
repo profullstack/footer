@@ -19,7 +19,7 @@ const listingCss = Object.keys(listings).map((h) => `.pfs-footer [data-pfs-site*
 const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
 
 export default {
-  version: '0.9.1',
+  version: '0.9.2',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -37,7 +37,14 @@ export default {
     '.pfs-footer a.pfs-footer__badge{display:inline-block;line-height:0}',
     '.pfs-footer__badge img{display:block;width:200px;height:44px;max-width:100%}',
     '.pfs-footer__badge--site img{width:auto;height:auto}',
-    '.pfs-footer__badge--publisher img{width:32px;height:32px;max-width:none;object-fit:contain}',
+    '.pfs-footer__badge--publisher img{width:26px;height:26px;max-width:none;object-fit:contain}',
+    // Our own directories (built.indie, PwaMart, SaaSRow) come first, as badges with their names. The name is CSS
+    // because installs render some of these links themselves, icon only; the img alt is what screen readers say.
+    '.pfs-footer a.pfs-footer__badge--publisher{order:-1;box-sizing:border-box;height:36px;padding:2px 10px 2px 4px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;color:inherit;font-size:.8125rem;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none}',
+    '.pfs-footer a.pfs-footer__badge--publisher{display:inline-flex;align-items:center;gap:.4rem}',
+    '.pfs-footer__badge--publisher[href*="built.indie"]::after{content:"built.indie";content:"built.indie"/""}',
+    '.pfs-footer__badge--publisher[href*="pwamart.com"]::after{content:"PwaMart";content:"PwaMart"/""}',
+    '.pfs-footer__badge--publisher[href*="saasrow"]::after{content:"SaaSRow";content:"SaaSRow"/""}',
     '.pfs-footer__badge--square img{width:32px;height:32px;max-width:none;object-fit:contain}',
     '.pfs-footer__badge--c0mpute img{width:136px;height:auto;aspect-ratio:170/36;max-width:none;opacity:.85}',
     '.pfs-footer__badge--c0mpute:hover img,.pfs-footer__badge--c0mpute:focus-visible img{opacity:1}',
