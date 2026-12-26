@@ -1,28 +1,72 @@
 {
   "name": "@profullstack/footer",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "type": "module",
   "description": "Profullstack's distributed footer engine for remote, agent-friendly site branding and navigation.",
-  "keywords": ["footer", "webring", "openwebring", "copyright", "react", "nextjs", "hono", "ssr"],
-  "repository": { "type": "git", "url": "git+https://github.com/profullstack/footer.git" },
+  "keywords": [
+    "footer",
+    "webring",
+    "openwebring",
+    "copyright",
+    "react",
+    "nextjs",
+    "hono",
+    "ssr"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/profullstack/footer.git"
+  },
   "homepage": "https://github.com/profullstack/footer#readme",
-  "bugs": { "url": "https://github.com/profullstack/footer/issues" },
+  "bugs": {
+    "url": "https://github.com/profullstack/footer/issues"
+  },
   "license": "MIT",
   "author": "Profullstack, Inc.",
   "exports": {
-    ".": { "types": "./index.d.ts", "import": "./src/index.js" },
-    "./react": { "types": "./react.d.ts", "import": "./src/react.js" },
-    "./render": { "types": "./index.d.ts", "import": "./src/render.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./react": {
+      "types": "./react.d.ts",
+      "import": "./src/react.js"
+    },
+    "./render": {
+      "types": "./index.d.ts",
+      "import": "./src/render.js"
+    },
     "./embed": "./src/embed.js",
     "./template.json": "./template.json",
     "./package.json": "./package.json"
   },
-  "bin": { "profullstack-footer": "bin/profullstack-footer.js" },
-  "files": ["src", "bin", "badges", "index.d.ts", "react.d.ts", "template.json", "README.md", "LICENSE"],
-  "sideEffects": ["./src/embed.js"],
-  "peerDependencies": { "react": ">=18" },
-  "peerDependenciesMeta": { "react": { "optional": true } },
-  "engines": { "node": ">=18" },
+  "bin": {
+    "profullstack-footer": "bin/profullstack-footer.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "badges",
+    "index.d.ts",
+    "react.d.ts",
+    "template.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./src/embed.js"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "node scripts/build-json.js",
     "listings": "node scripts/listings.js",
