@@ -185,11 +185,8 @@ test('an install that predates the form (no {{{subscribe}}} filler) shows the pl
   assert.ok(old.includes('<a class="pfs-footer__sublink" href="https://pit.world/subscribe?site=https://a.test/">Newsletter</a>'));
 });
 
-test('a site can point the publisher icons elsewhere; CSS then hides the defaults', () => {
-  // Per icon: a site that points only its built.indie icon elsewhere keeps the default PwaMart icon.
-  assert.ok(template.css.includes('.pfs-footer__badges:has(.pfs-footer__badge--publisher:not(.pfs-footer__badge--default)[href*="pwamart.com"]) .pfs-footer__badge--default[href^="https://pwamart.com/"]'));
-  assert.ok(template.css.includes('.pfs-footer__badges:has(.pfs-footer__badge--publisher:not(.pfs-footer__badge--default)[href*="built.indie"]) .pfs-footer__badge--default[href^="https://built.indie.pit.world/"]'));
-
+test('a publisher link of its own is still in the HTML, but not shown a second time in the strip', () => {
+  assert.ok(template.css.includes('.pfs-footer__track a.pfs-footer__badge--publisher{display:none}'));
   const html = renderFooter(template, {
     site: 'https://a.test/',
     year: 2026,
@@ -250,8 +247,11 @@ test('publisher badge destinations reject unsafe URLs', () => {
   assert.ok(!html.includes('pfs-footer__badge pfs-footer__badge--publisher" href'));
 });
 
-test('our own directories come first in the strip, as badges with their names', () => {
-  assert.match(template.css, /a\.pfs-footer__badge--publisher\{order:-1;/);
+test('our own directories have a row of their own above the moving strip, with their names', () => {
+  const html = renderFooter(template, { site: 'https://a.test/' });
+  const row = html.slice(html.indexOf('pfs-footer__ours"'), html.indexOf('class="pfs-footer__strip"'));
+  assert.equal(row.split('pfs-footer__badge--publisher').length, 4);
+  for (const host of ['built.indie.pit.world', 'pwamart.com', 'saasrow.pwa.pit.world']) assert.ok(row.includes(`href="https://${host}/for?site=https://a.test/"`));
   for (const [href, name] of [['built.indie', 'built.indie'], ['pwamart.com', 'PwaMart'], ['saasrow', 'SaaSRow']]) {
     assert.ok(template.css.includes(`.pfs-footer__badge--publisher[href*="${href}"]::after{content:"${name}"`), name);
   }
