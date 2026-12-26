@@ -19,7 +19,7 @@ const listingCss = Object.keys(listings).map((h) => `.pfs-footer [data-pfs-site*
 const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
 
 export default {
-  version: '0.9.2',
+  version: '0.9.3',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -33,15 +33,16 @@ export default {
     '.pfs-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem 1rem}',
     '.pfs-footer__ring{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem}',
     '.pfs-footer__badges{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem}',
-    '.pfs-footer__badges:has(.pfs-footer__badge--publisher:not(.pfs-footer__badge--default)[href*="pwamart.com"]) .pfs-footer__badge--default[href^="https://pwamart.com/"],.pfs-footer__badges:has(.pfs-footer__badge--publisher:not(.pfs-footer__badge--default)[href*="built.indie"]) .pfs-footer__badge--default[href^="https://built.indie.pit.world/"]{display:none!important}',
     '.pfs-footer a.pfs-footer__badge{display:inline-block;line-height:0}',
     '.pfs-footer__badge img{display:block;width:200px;height:44px;max-width:100%}',
     '.pfs-footer__badge--site img{width:auto;height:auto}',
     '.pfs-footer__badge--publisher img{width:26px;height:26px;max-width:none;object-fit:contain}',
-    // Our own directories (built.indie, PwaMart, SaaSRow) come first, as badges with their names. The name is CSS
-    // because installs render some of these links themselves, icon only; the img alt is what screen readers say.
-    '.pfs-footer a.pfs-footer__badge--publisher{order:-1;box-sizing:border-box;height:36px;padding:2px 10px 2px 4px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;color:inherit;font-size:.8125rem;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none}',
+    // Our own directories (built.indie, PwaMart, SaaSRow) have their own row that never moves: the strip below it scrolls,
+    // so anything in it is out of sight seconds after the page loads. A site's own pwamartHref/builtIndieHref icon is
+    // rendered inside the strip by the installed package; it would be a second copy, so CSS hides it there.
+    '.pfs-footer a.pfs-footer__badge--publisher{box-sizing:border-box;height:36px;padding:2px 10px 2px 4px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;color:inherit;font-size:.8125rem;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none}',
     '.pfs-footer a.pfs-footer__badge--publisher{display:inline-flex;align-items:center;gap:.4rem}',
+    '.pfs-footer__track a.pfs-footer__badge--publisher{display:none}',
     '.pfs-footer__badge--publisher[href*="built.indie"]::after{content:"built.indie";content:"built.indie"/""}',
     '.pfs-footer__badge--publisher[href*="pwamart.com"]::after{content:"PwaMart";content:"PwaMart"/""}',
     '.pfs-footer__badge--publisher[href*="saasrow"]::after{content:"SaaSRow";content:"SaaSRow"/""}',
@@ -102,12 +103,13 @@ export default {
     // (pwamart.com/for?site=<site>/) is also the site's PwaMart ownership proof, and the SaaSRow link
     // (saasrow.pwa.pit.world/for?site=<site>/) is the backlink a free SaaSRow listing needs to stay live.
     // They live in the template,
-    // not the renderer, so every install gets them from the CDN with no redeploy. A site that passes its own
-    // pwamartHref/builtIndieHref (renderer 0.6.5+) gets those instead: CSS hides these defaults then.
-    '<nav class="pfs-footer__strip" aria-label="Badges and launch directories" data-pfs-site="{{site}}"><div class="pfs-footer__badges pfs-footer__track">',
+    // not the renderer, so every install gets them from the CDN with no redeploy.
+    '<nav class="pfs-footer__badges pfs-footer__ours" aria-label="Our directories">',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://built.indie.pit.world/for?site={{site}}"><img src="https://built.indie.pit.world/favicon.svg" alt="Find this site on built.indie" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://pwamart.com/for?site={{site}}"><img src="https://pwamart.com/icon.svg" alt="Find this site on PwaMart" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://saasrow.pwa.pit.world/for?site={{site}}"><img src="https://saasrow.pwa.pit.world/icon-192.png" alt="Find this site on SaaSRow" width="32" height="32" loading="lazy"></a>',
+    '</nav>',
+    '<nav class="pfs-footer__strip" aria-label="Badges and launch directories" data-pfs-site="{{site}}"><div class="pfs-footer__badges pfs-footer__track">',
     // The holi.days Advent calendar badge (2026-12-03), tagged with the site it is shown on. holi.days cuts
     // ?ref= down to the host (https://a.test/ counts as a.test), so {{site}} credits each site's own domain
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
