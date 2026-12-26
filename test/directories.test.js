@@ -13,9 +13,13 @@ test('launch directories: unique https origins with names', () => {
   }
 });
 
-test('every directory is a followed link in the server HTML once, and claims no listing', () => {
+test('every directory is a followed link in the server HTML once, with its favicon, and claims no listing', () => {
   const html = renderFooter(template, { site: 'https://example.com/' });
-  for (const [u] of directories) assert.equal(html.split(`<a href="${u}" rel="noopener">`).length, 2, u);
+  for (const [u] of directories) {
+    assert.equal(html.split(`<a class="pfs-footer__dir" href="${u}" rel="noopener">`).length, 2, u);
+    const host = new URL(u).host.replace(/^www\./, '');
+    assert.ok(html.includes(`src="https://www.google.com/s2/favicons?domain=${host}&amp;sz=64"`), u);
+  }
   assert.doesNotMatch(html, /nofollow/);
 });
 

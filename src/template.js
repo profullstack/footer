@@ -16,10 +16,29 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, 
 const listingBadges = Object.entries(listings).flatMap(([host, own]) => own.map((l) => listingBadge(l, host))).join('');
 // Installs older than 0.9.0 print every site's listings; these rules leave each site its own.
 const listingCss = Object.keys(listings).map((h) => `.pfs-footer [data-pfs-site*="/${h}/"] a[data-pfs-for="${h}"],.pfs-footer [data-pfs-site*=".${h}/"][data-pfs-site*="/www."] a[data-pfs-for="${h}"]{display:inline-block}`);
-const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
+// Each launch directory shows its own favicon beside its name, the way SubmitFleet lists it. The icon
+// is Google's favicon service keyed on the directory's host — the same source SubmitFleet's catalog
+// (catalog/submitlist.json, logo_url) already uses, so the two stay visually identical; it always
+// answers 200, returning a generic globe for a host it does not know, so a broken-image glyph never
+// shows (DuckDuckGo's service 404s on unknown hosts, which would). This is the directory's own mark,
+// not a "Featured on" badge — those still wait until a listing is live.
+const dirIcon = (href) => {
+  try {
+    return `https://www.google.com/s2/favicons?domain=${new URL(href).host.replace(/^www\./, '')}&sz=64`;
+  } catch {
+    return '';
+  }
+};
+const directoryLinks = directories
+  .map(([href, name]) => {
+    const icon = dirIcon(href);
+    const img = icon ? `<img class="pfs-footer__dir-ico" src="${esc(icon)}" alt="" width="16" height="16" loading="lazy" decoding="async">` : '';
+    return `<a class="pfs-footer__dir" href="${href}" rel="noopener">${img}${esc(name)}</a>`;
+  })
+  .join('');
 
 export default {
-  version: '0.9.3',
+  version: '0.9.4',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -60,6 +79,9 @@ export default {
     '@keyframes pfs-footer-scroll{to{transform:translateX(min(0px,calc(100cqw - 100%)))}}',
     '@media (prefers-reduced-motion:reduce){.pfs-footer__strip{overflow-x:auto}.pfs-footer__badges.pfs-footer__track{animation:none}}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
+    // Launch-directory links in the strip: the directory's favicon, then its name.
+    '.pfs-footer__track>a.pfs-footer__dir{display:inline-flex;align-items:center;gap:.3rem}',
+    '.pfs-footer__dir-ico{width:16px;height:16px;flex:none;border-radius:3px;object-fit:contain}',
     '.pfs-footer a[data-pfs-for]{display:none}',
     ...listingCss,
     '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
