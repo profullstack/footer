@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import directories from '../src/directories.js';
+import directories, { named } from '../src/directories.js';
 import template from '../src/template.js';
 import { renderFooter } from '../src/render.js';
 
@@ -8,18 +8,30 @@ test('launch directories: unique https origins with names', () => {
   assert.ok(directories.length > 400);
   assert.equal(new Set(directories.map(([u]) => u)).size, directories.length);
   for (const [u, name] of directories) {
-    assert.equal(new URL(u).origin, u);
+    // An origin, except where a directory's own check wants one page.
+    assert.ok(new URL(u).origin === u || u === 'https://www.promptfrenzy.com/directory', u);
     assert.ok(u.startsWith('https://') && name.trim(), u);
   }
 });
 
-test('every directory is a followed link in the server HTML once, with its favicon, and claims no listing', () => {
+test('every directory is a followed link once: a square icon with its name as alt text, or its name when it has no icon', () => {
   const html = renderFooter(template, { site: 'https://example.com/' });
-  for (const [u] of directories) {
-    assert.equal(html.split(`<a class="pfs-footer__dir" href="${u}" rel="noopener">`).length, 2, u);
+  let names = 0;
+  for (const [u, name] of directories) {
+    const at = html.split(`<a class="pfs-footer__dir" href="${u}" rel="noopener"`);
+    assert.equal(at.length, 2, u);
+    const link = at[1].slice(0, at[1].indexOf('</a>'));
     const host = new URL(u).host.replace(/^www\./, '');
-    assert.ok(html.includes(`src="https://www.google.com/s2/favicons?domain=${host}&amp;sz=64"`), u);
+    const safe = name.replace(/&/g, '&amp;');
+    if (named.has(host)) {
+      names++;
+      assert.equal(link, `>${safe}`);
+    } else {
+      assert.ok(link.includes(`src="https://www.google.com/s2/favicons?domain=${host}&amp;sz=64" alt="${safe}"`), u);
+      assert.ok(link.endsWith('>') && !link.includes(`>${safe}`), `${u} shows text`);
+    }
   }
+  assert.equal(names, named.size);
   assert.doesNotMatch(html, /nofollow/);
 });
 

@@ -8,7 +8,7 @@
 // Bump `renderer` only when the template needs placeholders an older
 // render.js does not fill; older installs then keep their bundled template.
 
-import directories from './directories.js';
+import directories, { named } from './directories.js';
 import listings from './listings.js';
 import { listingBadge } from './render.js';
 
@@ -16,12 +16,11 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, 
 const listingBadges = Object.entries(listings).flatMap(([host, own]) => own.map((l) => listingBadge(l, host))).join('');
 // Installs older than 0.9.0 print every site's listings; these rules leave each site its own.
 const listingCss = Object.keys(listings).map((h) => `.pfs-footer [data-pfs-site*="/${h}/"] a[data-pfs-for="${h}"],.pfs-footer [data-pfs-site*=".${h}/"][data-pfs-site*="/www."] a[data-pfs-for="${h}"]{display:inline-block}`);
-// Each launch directory shows its own favicon beside its name, the way SubmitFleet lists it. The icon
-// is Google's favicon service keyed on the directory's host — the same source SubmitFleet's catalog
-// (catalog/submitlist.json, logo_url) already uses, so the two stay visually identical; it always
-// answers 200, returning a generic globe for a host it does not know, so a broken-image glyph never
-// shows (DuckDuckGo's service 404s on unknown hosts, which would). This is the directory's own mark,
-// not a "Featured on" badge — those still wait until a listing is live.
+// Each launch directory is its square favicon and nothing else (0.10.0): the names made the strip so long that
+// nobody saw the end of it. The name stays as the image's alt text and the link's tooltip, which is what screen
+// readers, search engines and the directories' own backlink checks read. The icon is Google's favicon service
+// keyed on the host, as in SubmitFleet's catalog. This is the directory's own mark, not a "Featured on" badge;
+// those still wait until a listing is live.
 const dirIcon = (href) => {
   try {
     return `https://www.google.com/s2/favicons?domain=${new URL(href).host.replace(/^www\./, '')}&sz=64`;
@@ -31,18 +30,15 @@ const dirIcon = (href) => {
 };
 const directoryLinks = directories
   .map(([href, name]) => {
-    const icon = dirIcon(href);
-    // loading="eager": the strip is overflow-hidden and transform-animated, so a lazy image clipped off
-    // to the right never intersects the viewport and never loads -- 0.9.4 shipped lazy and only the ~7
-    // icons visible at rest appeared, the other ~447 stayed blank. Every strip image loads eagerly
-    // instead (confirmed all 454 favicons load, none rate-limited).
-    const img = icon ? `<img class="pfs-footer__dir-ico" src="${esc(icon)}" alt="" width="16" height="16" loading="eager" decoding="async">` : '';
-    return `<a class="pfs-footer__dir" href="${href}" rel="noopener">${img}${esc(name)}</a>`;
+    if (named.has(new URL(href).host.replace(/^www\./, ''))) return `<a class="pfs-footer__dir" href="${href}" rel="noopener">${esc(name)}</a>`;
+    // loading="eager": the strip is overflow-hidden and transform-animated, so a lazy image clipped off to the
+    // right never intersects the viewport and never loads (0.9.4 shipped lazy: 7 of 454 icons appeared).
+    return `<a class="pfs-footer__dir" href="${href}" rel="noopener" title="${esc(name)}"><img class="pfs-footer__dir-ico" src="${esc(dirIcon(href))}" alt="${esc(name)}" width="20" height="20" loading="eager" decoding="async"></a>`;
   })
   .join('');
 
 export default {
-  version: '0.9.5',
+  version: '0.10.0',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -72,20 +68,21 @@ export default {
     '.pfs-footer__badge--square img{width:32px;height:32px;max-width:none;object-fit:contain}',
     '.pfs-footer__badge--c0mpute img{width:136px;height:auto;aspect-ratio:170/36;max-width:none;opacity:.85}',
     '.pfs-footer__badge--c0mpute:hover img,.pfs-footer__badge--c0mpute:focus-visible img{opacity:1}',
-    // One scrolling strip: badges first, then a plain link to each launch directory. It drifts to its end and back
+    // One scrolling strip: badges first, then an icon link to each launch directory. It drifts to its end and back
     // (no duplicated copy, so every link is in the HTML once), stops on hover, press or keyboard focus, and
     // becomes a normal swipeable row when the visitor asks for reduced motion.
     '.pfs-footer__strip{align-self:stretch;container-type:inline-size;overflow:hidden;padding-block:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent)}',
-    '.pfs-footer__badges.pfs-footer__track{flex-wrap:nowrap;justify-content:flex-start;gap:.9rem;width:max-content;min-width:100%;box-sizing:border-box;padding-inline:1.5rem;animation:pfs-footer-scroll 1500s linear infinite alternate}',
+    '.pfs-footer__badges.pfs-footer__track{flex-wrap:nowrap;justify-content:flex-start;gap:.9rem;width:max-content;min-width:100%;box-sizing:border-box;padding-inline:1.5rem;animation:pfs-footer-scroll 180s linear infinite alternate}',
     '.pfs-footer__track>*{flex:none}',
     '.pfs-footer__track>a:not(.pfs-footer__badge){font-size:.8125rem;white-space:nowrap}',
     '.pfs-footer__strip:hover .pfs-footer__track,.pfs-footer__strip:active .pfs-footer__track,.pfs-footer__strip:focus-within .pfs-footer__track{animation-play-state:paused}',
     '@keyframes pfs-footer-scroll{to{transform:translateX(min(0px,calc(100cqw - 100%)))}}',
     '@media (prefers-reduced-motion:reduce){.pfs-footer__strip{overflow-x:auto}.pfs-footer__badges.pfs-footer__track{animation:none}}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
-    // Launch-directory links in the strip: the directory's favicon, then its name.
-    '.pfs-footer__track>a.pfs-footer__dir{display:inline-flex;align-items:center;gap:.3rem}',
-    '.pfs-footer__dir-ico{width:16px;height:16px;flex:none;border-radius:3px;object-fit:contain}',
+    // Launch directories: two rows of square icons, 24px targets. The few without an icon show their name.
+    '.pfs-footer__dirs{display:grid;grid-auto-flow:column;grid-template-rows:24px 24px;gap:0 .4rem;align-items:center;justify-items:center}',
+    '.pfs-footer__dirs>a.pfs-footer__dir{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;font-size:.75rem;line-height:1;white-space:nowrap}',
+    '.pfs-footer__dir-ico{width:20px;height:20px;border-radius:4px;object-fit:contain}',
     '.pfs-footer a[data-pfs-for]{display:none}',
     ...listingCss,
     '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
@@ -144,7 +141,9 @@ export default {
     // Each site's own listings (listings.js), tagged with whose they are: a site shows only its own.
     listingBadges,
     // Every launch directory we submit to (directories.js), as an ordinary followed link.
+    '<span class="pfs-footer__dirs">',
     directoryLinks,
+    '</span>',
     '</div></nav>',
     '<p class="pfs-footer__copy pfs-footer__contact"><a href="tel:+18885264640">Call +1-888-526-4640</a> &middot; <a href="sms:+19166599471">Text +1-916-659-9471</a></p>',
     '<p class="pfs-footer__copy">&copy; {{years}} <a class="pfs-footer__brand" href="https://profullstack.com/" title="Profullstack, Inc."><img src="https://profullstack.com/assets/logo.svg" alt="" width="20" height="11" loading="lazy"></a> <a href="{{owner_url}}">{{owner_name}}</a>{{#tagline}} <span class="pfs-footer__tagline">&middot; {{tagline}}</span>{{/tagline}}</p>',
