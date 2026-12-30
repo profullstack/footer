@@ -38,14 +38,15 @@ const directoryLinks = directories
   .join('');
 
 export default {
-  version: '0.10.1',
+  version: '0.10.2',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
     'border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);font-size:var(--pfs-footer-size);line-height:1.5;color:inherit}',
     // Hide stray local <footer> rows, but never the pit.world snippet line ([data-pit-footer] / [data-net-footer]):
     // it is the "<site> is part of the Profullstack network" / pit.world line that goes last in <body>.
-    'html:has([data-pfs-footer]) footer:not([data-pfs-footer]):not([data-profullstack-footer]),html:has([data-profullstack-footer]) footer:not([data-pfs-footer]):not([data-profullstack-footer]){display:none!important}',
+    // A site footer that wraps this one stays (0.10.2): hiding it hid this footer too.
+    'html:has([data-pfs-footer]) footer:not([data-pfs-footer]):not([data-profullstack-footer]):not(:has([data-pfs-footer],[data-profullstack-footer])),html:has([data-profullstack-footer]) footer:not([data-pfs-footer]):not([data-profullstack-footer]):not(:has([data-pfs-footer],[data-profullstack-footer])){display:none!important}',
     '.pfs-footer__inner{max-width:72rem;margin:0 auto;padding:.85rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center}',
     '.pfs-footer a{color:var(--pfs-footer-muted);text-decoration:none}',
     '.pfs-footer a:hover,.pfs-footer a:focus-visible{color:inherit;text-decoration:underline}',
@@ -71,7 +72,8 @@ export default {
     // One scrolling strip: an icon link to each launch directory, then the badges. It drifts to its end and back
     // (no duplicated copy, so every link is in the HTML once), stops on hover, press or keyboard focus, and
     // becomes a normal swipeable row when the visitor asks for reduced motion.
-    '.pfs-footer__strip{align-self:stretch;container-type:inline-size;overflow:hidden;padding-block:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent)}',
+    // width:100%: where a site lays the footer out as a row, a size container has no width of its own and vanished.
+    '.pfs-footer__strip{align-self:stretch;width:100%;flex-shrink:0;container-type:inline-size;overflow:hidden;padding-block:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent)}',
     '.pfs-footer__badges.pfs-footer__track{flex-wrap:nowrap;justify-content:flex-start;gap:.9rem;width:max-content;min-width:100%;box-sizing:border-box;padding-inline:1.5rem;animation:pfs-footer-scroll 180s linear infinite alternate}',
     '.pfs-footer__track>*{flex:none}',
     '.pfs-footer__track>a:not(.pfs-footer__badge){font-size:.8125rem;white-space:nowrap}',

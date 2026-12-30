@@ -49,3 +49,9 @@ test('the icon rows come before every wide badge, so they show at rest', () => {
   assert.ok(icons > 0);
   assert.ok(icons < track.indexOf('<a class="pfs-footer__badge'));
 });
+
+test('the strip keeps its width in a row layout, and a wrapping site footer is not hidden', () => {
+  const html = renderFooter(template, { site: 'https://example.com/' });
+  assert.match(html, /\.pfs-footer__strip\{[^}]*width:100%/);
+  assert.match(html, /footer[^,{]*:not\(:has\(\[data-pfs-footer\]/);
+});
