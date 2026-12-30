@@ -41,3 +41,11 @@ test('the strip scrolls, pauses, and respects reduced motion', () => {
   assert.match(html, /focus-within[^}]*animation-play-state:paused/);
   assert.match(html, /prefers-reduced-motion:reduce/);
 });
+
+test('the icon rows come before every wide badge, so they show at rest', () => {
+  const html = renderFooter(template, { site: 'https://c0mpute.com/' });
+  const track = html.slice(html.indexOf('pfs-footer__track">'));
+  const icons = track.indexOf('<span class="pfs-footer__dirs">');
+  assert.ok(icons > 0);
+  assert.ok(icons < track.indexOf('<a class="pfs-footer__badge'));
+});

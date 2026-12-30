@@ -38,7 +38,7 @@ const directoryLinks = directories
   .join('');
 
 export default {
-  version: '0.10.0',
+  version: '0.10.1',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -68,7 +68,7 @@ export default {
     '.pfs-footer__badge--square img{width:32px;height:32px;max-width:none;object-fit:contain}',
     '.pfs-footer__badge--c0mpute img{width:136px;height:auto;aspect-ratio:170/36;max-width:none;opacity:.85}',
     '.pfs-footer__badge--c0mpute:hover img,.pfs-footer__badge--c0mpute:focus-visible img{opacity:1}',
-    // One scrolling strip: badges first, then an icon link to each launch directory. It drifts to its end and back
+    // One scrolling strip: an icon link to each launch directory, then the badges. It drifts to its end and back
     // (no duplicated copy, so every link is in the HTML once), stops on hover, press or keyboard focus, and
     // becomes a normal swipeable row when the visitor asks for reduced motion.
     '.pfs-footer__strip{align-self:stretch;container-type:inline-size;overflow:hidden;padding-block:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent)}',
@@ -133,6 +133,12 @@ export default {
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://saasrow.pwa.pit.world/for?site={{site}}"><img src="https://saasrow.pwa.pit.world/icon-192.png" alt="Find this site on SaaSRow" width="32" height="32" loading="lazy"></a>',
     '</nav>',
     '<nav class="pfs-footer__strip" aria-label="Badges and launch directories" data-pfs-site="{{site}}"><div class="pfs-footer__badges pfs-footer__track">',
+    // First in the strip (0.10.1), so the two rows of icons are what a visitor sees at rest. Behind the wide
+    // badges a site with many listings (c0mpute.com has a screenful) never showed them.
+    // Every launch directory we submit to (directories.js), as an ordinary followed link.
+    '<span class="pfs-footer__dirs">',
+    directoryLinks,
+    '</span>',
     // The holi.days Advent calendar badge (2026-12-03), tagged with the site it is shown on. holi.days cuts
     // ?ref= down to the host (https://a.test/ counts as a.test), so {{site}} credits each site's own domain
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
@@ -140,10 +146,6 @@ export default {
     '{{{badges}}}',
     // Each site's own listings (listings.js), tagged with whose they are: a site shows only its own.
     listingBadges,
-    // Every launch directory we submit to (directories.js), as an ordinary followed link.
-    '<span class="pfs-footer__dirs">',
-    directoryLinks,
-    '</span>',
     '</div></nav>',
     '<p class="pfs-footer__copy pfs-footer__contact"><a href="tel:+18885264640">Call +1-888-526-4640</a> &middot; <a href="sms:+19166599471">Text +1-916-659-9471</a></p>',
     '<p class="pfs-footer__copy">&copy; {{years}} <a class="pfs-footer__brand" href="https://profullstack.com/" title="Profullstack, Inc."><img src="https://profullstack.com/assets/logo.svg" alt="" width="20" height="11" loading="lazy"></a> <a href="{{owner_url}}">{{owner_name}}</a>{{#tagline}} <span class="pfs-footer__tagline">&middot; {{tagline}}</span>{{/tagline}}</p>',
