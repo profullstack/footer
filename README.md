@@ -33,7 +33,8 @@ publish key.
 ## Badges and launch directories
 
 Our own directories (built.indie, PwaMart, SaaSRow) have a fixed row of named badges. Below it is one scrolling
-strip: badges of the directories that list us, then a plain followed link to each launch directory in `src/directories.js`. The links are in the
+strip: two rows of square icons, one plain followed link to each launch directory in `src/directories.js`, then the badges of the
+directories that list us. The links are in the
 server-rendered HTML, so a directory that verifies by backlink finds itself on every fleet site. The strip
 pauses on hover, press and keyboard focus, and is a swipeable row under reduced motion. It is CSS only.
 
